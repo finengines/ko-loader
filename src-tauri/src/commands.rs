@@ -13,7 +13,7 @@ use tauri::{AppHandle, Emitter, Runtime, State};
 use crate::audio::process::{self, Settings};
 use crate::audio::wav;
 use crate::backup::{self, Backup};
-use crate::device::client::{Slot, SoundInfo, Storage, Upload};
+use crate::device::client::{space_for, Slot, SoundInfo, Storage, Upload};
 use crate::device::transport;
 use crate::error::{AppError, Result};
 use crate::library::{Library, Listing};
@@ -23,7 +23,7 @@ use crate::sync::{self, Plan, Report};
 const MAX_SECONDS: f32 = 40.0;
 const MAX_BACKUP_DAYS: u64 = 7;
 const WAVE_COLUMNS: usize = 160;
-const NAME_LENGTH: usize = 20;
+const NAME_LENGTH: usize = crate::device::client::NAME_LIMIT;
 
 // ---- library
 
@@ -116,7 +116,7 @@ fn short_name(path: &str) -> String {
     tidy_name(file.rsplit_once('.').map_or(file, |(stem, _)| stem))
 }
 
-/// The screen fits 20 characters. Pack names usually come first, so keep the end.
+/// The device refuses names over 16 characters. Pack names usually come first, so keep the end.
 fn tidy_name(name: &str) -> String {
     let clean: String = name.chars().map(|c| if c.is_ascii_alphanumeric() || "#+&'".contains(c) { c } else { ' ' }).collect();
     let mut words: Vec<&str> = clean.split_whitespace().collect();
@@ -165,6 +165,9 @@ pub struct DeviceStatus {
     needs_restart: bool,
 }
 
+/// What a 128 MB KO II reports, for estimates before the device is connected.
+const ESTIMATED_CAPACITY: u64 = 127_801_344;
+
 type KnownSounds = BTreeMap<u16, (u32, SoundInfo)>;
 
 fn projects(backup: Option<&Backup>, slot: u16) -> Vec<u8> {
@@ -195,8 +198,7 @@ pub fn backup_load(state: State<AppState>, folder: String) -> Result<Option<Back
             projects: projects(Some(&backup), *slot),
         })
         .collect();
-    let capacity = 128 * 1024 * 1024;
-    let used: u64 = sounds.iter().map(|s| s.bytes as u64).sum();
+    let used: u64 = sounds.iter().map(|s| space_for(s.bytes as u64)).sum();
     let info = BackupInfo {
         name: path.file_name().unwrap_or_default().to_string_lossy().into_owned(),
         modified_ms: backup.modified.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64),
@@ -204,8 +206,8 @@ pub fn backup_load(state: State<AppState>, folder: String) -> Result<Option<Back
         snapshot: Snapshot {
             live: false,
             firmware: String::new(),
-            capacity,
-            free: capacity.saturating_sub(used),
+            capacity: ESTIMATED_CAPACITY,
+            free: ESTIMATED_CAPACITY.saturating_sub(used),
             sounds,
         },
     };
@@ -375,10 +377,10 @@ mod tests {
     use super::short_name;
 
     #[test]
-    fn names_fit_the_screen_and_keep_the_useful_end() {
-        assert_eq!(short_name("/a/SM101_-_Hard_Kick_04.wav"), "SM101 Hard Kick 04");
-        assert_eq!(short_name("/a/Dropgun_UKG_Vocal_Chop_Smooth_12.wav"), "Vocal Chop Smooth 12");
-        assert_eq!(short_name("/a/averyveryverylongsinglename.aif"), "averyveryverylongsin");
+    fn names_fit_the_device_and_keep_the_useful_end() {
+        assert_eq!(short_name("/a/SM101_-_Hard_Kick_04.wav"), "Hard Kick 04");
+        assert_eq!(short_name("/a/Dropgun_UKG_Vocal_Chop_Smooth_12.wav"), "Chop Smooth 12");
+        assert_eq!(short_name("/a/averyveryverylongsinglename.aif"), "averyveryverylon");
         assert_eq!(short_name("/a/日本.wav"), "sample");
         assert_eq!(super::tidy_name("kick no.4 a/b"), "kick no 4 a b");
     }

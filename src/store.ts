@@ -709,16 +709,20 @@ export function totals(state: TotalParts) {
   const summary = loads.summarise(load, sounds)
   const items = Object.entries(load.staged)
   let addBytes = 0
+  let addSpace = 0
   let measuring = 0
   const broken: number[] = []
   for (const [slot, item] of items) {
     const info = infoOf(measured, item)
-    if (info) addBytes += info.bytes
+    if (info) {
+      addBytes += info.bytes
+      addSpace += loads.spaceFor(info.bytes)
+    }
     if (failed[item.path] || info?.tooLong) broken.push(Number(slot))
     else if (!info) measuring++
   }
   const free = device?.free ?? 0
-  const freeAfter = free + summary.freedBytes - addBytes
+  const freeAfter = free + summary.freedBytes - addSpace
   return {
     ...summary,
     addBytes,

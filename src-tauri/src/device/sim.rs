@@ -10,7 +10,7 @@ use super::frame::{pack7, unpack7};
 use super::transport::Transport;
 use crate::error::Result;
 
-const CAPACITY: u64 = 128 * 1024 * 1024;
+const CAPACITY: u64 = 127_801_344;
 
 #[derive(Default)]
 pub struct SimState {
@@ -18,6 +18,7 @@ pub struct SimState {
     /// Every file command received, for asserting on what was sent.
     pub log: Vec<Vec<u8>>,
     pub crash_on_page: Option<u16>,
+    pub refuse_page: Option<u16>,
     pub corrupt_uploads: bool,
     pub page_delay: Duration,
     upload: Option<(u16, usize, Vec<u8>)>,
@@ -64,6 +65,9 @@ impl SimState {
             }
             (0x02, _) => {
                 std::thread::sleep(self.page_delay);
+                if self.refuse_page == Some(word(2)) {
+                    return Err("no space".into());
+                }
                 if body.len() > 4 {
                     self.upload.as_mut().ok_or("not open")?.2.extend_from_slice(&body[4..]);
                 } else {
@@ -106,11 +110,14 @@ impl SimState {
             (0x07, Some(1)) => {
                 let text = &body[4..body.len() - 1];
                 let new: Map<String, Value> = serde_json::from_slice(text).map_err(|e| e.to_string())?;
+                if new.get("name").and_then(Value::as_str).is_some_and(|name| name.len() > 16) {
+                    return Err("invalid length".into());
+                }
                 self.sounds.get_mut(&word(2)).ok_or("invalid id")?.1.extend(new);
                 Ok(vec![])
             }
             (0x07, Some(2)) if word(2) == 1000 => {
-                let used: u64 = self.sounds.values().map(|(pcm, _)| pcm.len() as u64).sum();
+                let used: u64 = self.sounds.values().map(|(pcm, _)| super::client::space_for(pcm.len() as u64)).sum();
                 let info = json!({"max_capacity": CAPACITY, "free_space_in_bytes": CAPACITY - used});
                 Ok(paged(info.to_string(), word(4)))
             }

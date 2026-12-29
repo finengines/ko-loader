@@ -11,6 +11,9 @@ pub enum AppError {
     DeviceFault(String),
     #[error("the KO II stopped answering. Turn it off and on again before doing anything else")]
     Timeout,
+    /// A transfer stopped part-way, which can leave the firmware confused about the next one.
+    #[error("the transfer stopped part-way ({0}). Turn the KO II off and on again before doing anything else")]
+    HalfOpen(String),
     #[error("{0}")]
     Io(#[from] std::io::Error),
 }
@@ -20,9 +23,14 @@ impl AppError {
         Self::Message(text.into())
     }
 
+    /// Marks any failure inside a transfer as needing a restart.
+    pub fn half_open(self) -> Self {
+        if self.needs_restart() { self } else { Self::HalfOpen(self.to_string()) }
+    }
+
     /// True when the device may be in a bad state and needs a power cycle.
     pub fn needs_restart(&self) -> bool {
-        matches!(self, Self::DeviceFault(_) | Self::Timeout)
+        matches!(self, Self::DeviceFault(_) | Self::Timeout | Self::HalfOpen(_))
     }
 }
 

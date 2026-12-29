@@ -55,6 +55,7 @@ import {
 
 function Memory() {
   const capacity = useStore((s) => s.device?.capacity ?? 0)
+  const live = useStore((s) => s.device?.live ?? false)
   const { free, freeAfter, addBytes, freedBytes, fits } = useTotals()
   if (!capacity) return null
   const share = (bytes: number) =>
@@ -65,6 +66,7 @@ function Memory() {
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
         <span className="text-2xl">
+          {!live && "about "}
           {freeAfter < 0 ? "0 KB" : formatBytes(freeAfter)}
           <span className="pl-1.5 text-sm text-muted-foreground">
             free{(addBytes > 0 || freedBytes > 0) && " after this load"}
@@ -74,7 +76,9 @@ function Memory() {
           className={cn("text-muted-foreground", !fits && "text-destructive")}
         >
           {fits
-            ? `of ${formatBytes(capacity)}`
+            ? live
+              ? `of ${formatBytes(capacity)}`
+              : "connect for the exact figure"
             : `${formatBytes(-freeAfter + 262_144)} too much`}
         </span>
       </div>

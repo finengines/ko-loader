@@ -213,6 +213,11 @@ export function settle(load: Load, added: number[], gone: number[]): Load {
   return { staged, removed }
 }
 
+const BLOCK = 4096
+
+/** Space a sound really takes: the KO II stores whole blocks. Matches client.rs. */
+export const spaceFor = (bytes: number) => Math.ceil(bytes / BLOCK) * BLOCK
+
 export function summarise(load: Load, sounds: Sounds) {
   const adding = slotsOf(load.staged)
   const replacing = adding.filter((slot) => sounds.has(slot))
@@ -224,7 +229,7 @@ export function summarise(load: Load, sounds: Sounds) {
     adding,
     replacing,
     removing,
-    freedBytes: outgoing.reduce((sum, s) => sum + sounds.get(s)!.bytes, 0),
+    freedBytes: outgoing.reduce((sum, s) => sum + spaceFor(sounds.get(s)!.bytes), 0),
     usedByProjects: outgoing
       .map((slot) => sounds.get(slot)!)
       .filter((sound) => sound.projects.length > 0),

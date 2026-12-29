@@ -44,7 +44,7 @@ fn adds_replaces_and_removes() {
     let (device, copies) = (device(), copies());
     let plan = Plan {
         remove: vec![slot(2)],
-        add: vec![(slot(1), sound("new kick", 1300)), (slot(150), sound("snare", 433))],
+        add: vec![(slot(1), sound("new kick", 1300)), (slot(150), sound("snare", 866))],
         expected: expected(&device),
     };
     let report = sync(&device, &plan, &copies, usize::MAX);
@@ -100,6 +100,16 @@ fn stops_dead_when_the_firmware_faults() {
 }
 
 #[test]
+fn asks_for_a_restart_when_a_transfer_stops_part_way() {
+    let device = device();
+    device.state.lock().unwrap().refuse_page = Some(1);
+    let plan = Plan { remove: vec![], add: vec![(slot(10), sound("a", 2000))], expected: expected(&device) };
+    let report = sync(&device, &plan, &copies(), usize::MAX);
+    assert!(report.needs_restart);
+    assert!(report.problem.unwrap().contains("no space"));
+}
+
+#[test]
 fn notices_a_damaged_upload() {
     let device = device();
     device.state.lock().unwrap().corrupt_uploads = true;
@@ -141,4 +151,19 @@ fn reads_a_full_library_across_pages() {
     assert_eq!(client.list().unwrap().len(), 999);
     assert_eq!(client.info(slot(999)).unwrap().name, "sound 999");
     assert_eq!(client.download(slot(7)).unwrap(), vec![7; 700]);
+}
+
+#[test]
+fn counts_whole_blocks_when_checking_the_fit() {
+    let device = SimDevice::default();
+    // Leaves 512 KB: enough for the audio alone, but not for the blocks it takes.
+    device.add(999, "filler", 1, 46_875, vec![0; 127_801_344 - 512 * 1024]);
+    let plan = Plan {
+        remove: vec![],
+        add: (1..=100).map(|n| (slot(n), sound("tiny", 2050))).collect(),
+        expected: expected(&device),
+    };
+    let report = sync(&device, &plan, &copies(), usize::MAX);
+    assert!(report.problem.unwrap().contains("doesn't fit"));
+    assert!(report.added.is_empty());
 }

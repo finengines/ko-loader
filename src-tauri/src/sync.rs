@@ -10,7 +10,7 @@ use serde::Serialize;
 
 use crate::backup::Backup;
 use crate::copies::Copies;
-use crate::device::client::{Client, Slot, Upload};
+use crate::device::client::{space_for, Client, Slot, Upload};
 use crate::device::transport::Transport;
 use crate::error::{AppError, Result};
 
@@ -83,8 +83,9 @@ fn apply<T: Transport>(
     outgoing.sort();
     outgoing.dedup();
 
-    let freed: u64 = outgoing.iter().map(|slot| old_size(*slot)).sum();
-    if total + SPARE_BYTES > client.storage()?.free + freed && total > 0 {
+    let freed: u64 = outgoing.iter().map(|slot| space_for(old_size(*slot))).sum();
+    let needed: u64 = plan.add.iter().map(|(_, sound)| space_for(sound.pcm.len() as u64)).sum();
+    if needed + SPARE_BYTES > client.storage()?.free + freed && total > 0 {
         return Err(AppError::msg("This load doesn't fit. Remove something or lower the quality of a few sounds"));
     }
 

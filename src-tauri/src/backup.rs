@@ -54,13 +54,12 @@ pub fn read(path: &Path) -> Result<Backup> {
         let entry = item.name().to_string();
         let relative = entry.trim_start_matches('/').to_string();
         if let Some(file_name) = relative.strip_prefix("sounds/").filter(|n| n.to_lowercase().ends_with(".wav")) {
-            let Some((slot, name)) = file_name.split_once(' ') else { continue };
-            let Ok(slot) = slot.parse::<u16>() else { continue };
+            let (slot, name) = slot_and_name(file_name)?;
             let mut bytes = Vec::with_capacity(item.size() as usize);
             item.read_to_end(&mut bytes)?;
-            let Some(sound) = wav::parse(&bytes) else { continue };
+            let sound = wav::parse(&bytes).ok_or_else(|| broken(format!("{file_name} can't be read")))?;
             let info = SoundInfo {
-                name: name[..name.len() - 4].to_string(),
+                name,
                 channels: sound.channels,
                 rate: sound.rate,
                 crc: crc32fast::hash(sound.pcm),
@@ -79,6 +78,14 @@ pub fn read(path: &Path) -> Result<Backup> {
         return Err(AppError::msg("That backup has no sounds in it"));
     }
     Ok(backup)
+}
+
+/// "001 Kick 1.wav", or just "172.wav" for a sound that was never named.
+fn slot_and_name(file_name: &str) -> Result<(u16, String)> {
+    let stem = &file_name[..file_name.len() - 4];
+    let (slot, name) = stem.split_once(' ').unwrap_or((stem, ""));
+    let slot = slot.parse().map_err(|_| broken(format!("{file_name} has no slot number")))?;
+    Ok((slot, name.to_string()))
 }
 
 const TAR_BLOCK: usize = 512;
@@ -154,6 +161,13 @@ mod tests {
         ]
         .concat();
         assert_eq!(slots_used(&project).unwrap(), BTreeSet::from([702]));
+    }
+
+    #[test]
+    fn keeps_sounds_that_have_no_name() {
+        assert_eq!(slot_and_name("001 Kick 1.wav").unwrap(), (1, "Kick 1".into()));
+        assert_eq!(slot_and_name("172.wav").unwrap(), (172, String::new()));
+        assert!(slot_and_name("kick.wav").is_err());
     }
 
     #[test]

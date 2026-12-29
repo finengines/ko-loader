@@ -107,7 +107,7 @@ function Title({ subject, info }: { subject: Subject; info?: Prepared }) {
         aria-label="Name on the KO II"
         className="h-7 w-56 border-transparent bg-transparent px-1.5 text-base hover:border-input md:text-base"
         defaultValue={subject.item.name ?? info?.name ?? ""}
-        maxLength={20}
+        maxLength={16}
         spellCheck={false}
         onBlur={(event) => {
           const name = event.target.value.trim()

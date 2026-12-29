@@ -17,9 +17,14 @@ const SOUNDS: u16 = 1000;
 const FLAG_READABLE_FILE: u8 = 0x05;
 /// What the official tool sends per page for the device's 512-byte chunk size.
 const PUT_PAGE: usize = 433;
+/// The device stores sounds in whole blocks, so 100 small ones take more than they add up to.
+const BLOCK: u64 = 4096;
+/// The device refuses longer names, but only after the whole sound has been sent.
+pub const NAME_LIMIT: usize = 16;
 const EXPECTED_CHUNK: u32 = 512;
 /// A crashed device repeats its debug message about once a second.
 const PREFLIGHT: Duration = Duration::from_millis(1200);
+const SETTLE: Duration = Duration::from_millis(50);
 const REPLY_TIMEOUT: Duration = Duration::from_secs(5);
 const SLOW_TIMEOUT: Duration = Duration::from_secs(15);
 
@@ -234,7 +239,11 @@ impl<T: Transport> Client<T> {
         let size = open
             .get(3..7)
             .map(|b| u32::from_be_bytes(b.try_into().unwrap()) as usize)
-            .ok_or_else(|| AppError::msg("The KO II wouldn't open that sound"))?;
+            .ok_or_else(|| AppError::msg("The KO II wouldn't open that sound").half_open())?;
+        self.read_pages(size).map_err(AppError::half_open)
+    }
+
+    fn read_pages(&mut self, size: usize) -> Result<Vec<u8>> {
         let mut data = Vec::with_capacity(size);
         let mut page = 0u16;
         while data.len() < size {
@@ -261,17 +270,18 @@ impl<T: Transport> Client<T> {
         if sound.pcm.is_empty() || sound.pcm.len() / PUT_PAGE >= u16::MAX as usize {
             return Err(AppError::msg(format!("{} is empty or too long to send", sound.name)));
         }
-        self.init()?;
-        self.call(CMD_FILE, &open_request(slot, sound), SLOW_TIMEOUT)?;
-        let mut page = 0u16;
-        for (index, chunk) in sound.pcm.chunks(PUT_PAGE).enumerate() {
-            self.call(CMD_FILE, &page_request(page, chunk), SLOW_TIMEOUT)?;
-            page += 1;
-            progress(((index + 1) * PUT_PAGE).min(sound.pcm.len()));
+        if sound.name.is_empty() || sound.name.len() > NAME_LIMIT || !sound.name.is_ascii() {
+            return Err(AppError::msg(format!("\"{}\" needs a plain name of up to {NAME_LIMIT} characters", sound.name)));
         }
-        self.call(CMD_FILE, &page_request(page, &[]), SLOW_TIMEOUT)?;
-        self.call(CMD_FILE, &details_request(slot, sound), SLOW_TIMEOUT)?;
+        if !matches!(sound.channels, 1 | 2) || sound.pcm.len() % (2 * sound.channels as usize) != 0 {
+            return Err(AppError::msg(format!("{} isn't whole 16-bit audio", sound.name)));
+        }
         self.init()?;
+        // From here until the last `init`, stopping leaves a half-open transfer. The next
+        // write could crash the firmware, so any failure means: restart the device first.
+        // A refusal to open is the exception: nothing has started yet.
+        let opened = self.call(CMD_FILE, &open_request(slot, sound), SLOW_TIMEOUT)?;
+        self.transfer(&opened, slot, sound, &mut progress).map_err(AppError::half_open)?;
 
         let stored = self.info(slot)?;
         let expected = crc32fast::hash(&sound.pcm);
@@ -279,6 +289,29 @@ impl<T: Transport> Client<T> {
             return Err(AppError::msg(format!("{} didn't arrive intact in slot {}", sound.name, slot.0)));
         }
         Ok(stored)
+    }
+
+    fn transfer(
+        &mut self,
+        opened: &[u8],
+        slot: Slot,
+        sound: &Upload,
+        progress: &mut impl FnMut(usize),
+    ) -> Result<()> {
+        if opened.get(..2).is_some_and(|fid| fid != slot.0.to_be_bytes()) {
+            return Err(AppError::msg("The KO II opened a different slot than the one asked for"));
+        }
+        let mut page = 0u16;
+        for (index, chunk) in sound.pcm.chunks(PUT_PAGE).enumerate() {
+            self.call(CMD_FILE, &page_request(page, chunk), SLOW_TIMEOUT)?;
+            page += 1;
+            progress(((index + 1) * PUT_PAGE).min(sound.pcm.len()));
+        }
+        self.call(CMD_FILE, &page_request(page, &[]), SLOW_TIMEOUT)?;
+        // The reference client gives the filesystem a moment to finish the file.
+        std::thread::sleep(SETTLE);
+        self.call(CMD_FILE, &details_request(slot, sound), SLOW_TIMEOUT)?;
+        self.init()
     }
 }
 
@@ -288,6 +321,11 @@ fn expect_page(reply: &[u8], page: u16) -> Result<()> {
     } else {
         Err(AppError::Timeout)
     }
+}
+
+/// Space a sound really takes on the device.
+pub fn space_for(bytes: u64) -> u64 {
+    bytes.next_multiple_of(BLOCK)
 }
 
 pub fn open_request(slot: Slot, sound: &Upload) -> Vec<u8> {
@@ -310,7 +348,7 @@ pub fn page_request(page: u16, chunk: &[u8]) -> Vec<u8> {
 
 /// Sets every playback field, because a reused slot can keep its old sound's settings.
 /// Device volume stays at the factory 100: levelling belongs in the audio.
-fn details_request(slot: Slot, sound: &Upload) -> Vec<u8> {
+pub fn details_request(slot: Slot, sound: &Upload) -> Vec<u8> {
     let frames = sound.pcm.len() / 2 / sound.channels as usize;
     let details = json!({
         "name": sound.name,

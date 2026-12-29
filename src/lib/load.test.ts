@@ -66,7 +66,7 @@ describe("adding", () => {
     expect(summarise(result.load, sounds)).toMatchObject({
       replacing: [250],
       removing: [],
-      freedBytes: 1000,
+      freedBytes: 4096,
     })
   })
 })
