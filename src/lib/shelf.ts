@@ -12,22 +12,6 @@ export const FIRST_LOAD: NamedLoad = {
   load: EMPTY_LOAD,
 }
 
-/** Folders worth jumping to in this library, relative to Samples. */
-export const DEFAULT_PIN_TAILS = [
-  "Sound Packs New/1 808s - Bass",
-  "Sound Packs New/4 Breaks + Drums",
-  "Sound Packs New/3 Loops",
-  "Sound Packs New/7 Vocals",
-  "Drum Kits",
-  "Bass Music",
-  "Fins Samples",
-  "SKETCHBOOK-SOUNDS",
-]
-
-export function defaultPins(root: string) {
-  return DEFAULT_PIN_TAILS.map((tail) => `${root}/${tail}`)
-}
-
 export function stash(shelf: NamedLoad[], id: string, load: Load): NamedLoad[] {
   return shelf.map((item) => (item.id === id ? { ...item, load } : item))
 }

@@ -1,4 +1,3 @@
-import { homeDir } from "@tauri-apps/api/path"
 import { open } from "@tauri-apps/plugin-dialog"
 import { toast } from "sonner"
 import { create } from "zustand"
@@ -27,7 +26,6 @@ import {
 import { count, parentOf } from "@/lib/format"
 import * as loads from "@/lib/load"
 import {
-  defaultPins,
   FIRST_LOAD,
   newId,
   nextLoadName,
@@ -206,15 +204,7 @@ const say = (error: unknown) =>
 // ---- starting up
 
 export async function start() {
-  if (get().roots.length === 0) {
-    const music = `${await homeDir()}/Documents/Music`.replace("//", "/")
-    set({
-      roots: [`${music}/Samples`],
-      backupFolder: `${music}/EP 133 KO II`,
-    })
-  }
-  if (!get().pinsReady && get().roots[0])
-    set({ pins: defaultPins(get().roots[0]), pinsReady: true })
+  if (!get().pinsReady) set({ pinsReady: true })
   if (get().shelf.length === 0)
     set({
       shelf: [{ ...FIRST_LOAD, load: get().load }],
@@ -746,8 +736,13 @@ export function nameBank(bank: number, name: string) {
 // ---- device
 
 export async function loadBackup() {
+  const folder = get().backupFolder
+  if (!folder) {
+    set({ backup: null })
+    return
+  }
   try {
-    const backup = await api.loadBackup(get().backupFolder)
+    const backup = await api.loadBackup(folder)
     set({ backup })
     if (backup && !get().device?.live) applySnapshot(backup.snapshot)
   } catch (error) {

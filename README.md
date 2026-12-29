@@ -24,6 +24,7 @@ Site: [`site/`](site/). Open source, MIT.
 Suggested banks follow bank names, so rename a bank and suggestions follow.
 If that bank is full, Enter puts the sound in the next bank with room.
 
+On first launch, choose the folder that holds your samples, and the folder where PatchStudio saves backups.
 Pin folders you load from often. They sit under search. Pin this folder adds the one you're in.
 
 Each named load is saved on this Mac. Switching loads never writes the KO II.

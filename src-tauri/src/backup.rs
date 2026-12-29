@@ -29,6 +29,9 @@ pub struct Backup {
 }
 
 pub fn newest(folder: &Path) -> Option<PathBuf> {
+    if folder.as_os_str().is_empty() || !folder.is_dir() {
+        return None;
+    }
     WalkDir::new(folder)
         .max_depth(3)
         .into_iter()
@@ -161,6 +164,12 @@ mod tests {
         ]
         .concat();
         assert_eq!(slots_used(&project).unwrap(), BTreeSet::from([702]));
+    }
+
+    #[test]
+    fn ignores_a_missing_backup_folder() {
+        assert!(newest(Path::new("")).is_none());
+        assert!(newest(Path::new("/no/such/ko-loader-backups")).is_none());
     }
 
     #[test]

@@ -4,7 +4,7 @@ import { tidyName, slotsNamed } from "@/lib/format"
 import { EMPTY_LOAD } from "@/lib/load"
 import { nextOpenBank } from "@/lib/load"
 import { BANKS } from "@/lib/banks"
-import { defaultPins, nextLoadName, stash } from "@/lib/shelf"
+import { nextLoadName, stash } from "@/lib/shelf"
 
 describe("named loads", () => {
   it("writes the open load back into the shelf", () => {
@@ -25,12 +25,6 @@ describe("named loads", () => {
       nextLoadName([{ id: "a", name: "this load", load: EMPTY_LOAD }])
     ).toBe("load 2")
   })
-})
-
-it("builds pin paths from the samples root", () => {
-  expect(defaultPins("/Music/Samples")[0]).toBe(
-    "/Music/Samples/Sound Packs New/1 808s - Bass"
-  )
 })
 
 it("tidies names the way the KO II stores them", () => {
