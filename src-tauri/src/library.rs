@@ -8,7 +8,7 @@ use serde::Serialize;
 use walkdir::WalkDir;
 
 const EXTENSIONS: [&str; 7] = ["wav", "aif", "aiff", "mp3", "flac", "m4a", "ogg"];
-const MAX_ROWS: usize = 3000;
+const MAX_ROWS: usize = 20_000;
 
 /// Words that hint at the kind of sound, most specific first. Banks are matched to these by name.
 const KINDS: [(&str, &[&str]); 10] = [

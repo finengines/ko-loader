@@ -28,3 +28,24 @@ export const baseName = (path: string) => path.slice(path.lastIndexOf("/") + 1)
 export const parentOf = (path: string) => path.slice(0, path.lastIndexOf("/"))
 
 export const withoutExtension = (name: string) => name.replace(/\.[^.]+$/, "")
+
+/** Same 16-character name the KO II will store. Matches tidy_name in commands.rs. */
+export function tidyName(name: string) {
+  const clean = [...name]
+    .map((c) => (/[A-Za-z0-9#+&']/.test(c) ? c : " "))
+    .join("")
+  const words = clean.split(/\s+/).filter(Boolean)
+  while (words.length > 1 && words.join(" ").length > 16) words.shift()
+  const tidy = words.join(" ").slice(0, 16)
+  return tidy || "sample"
+}
+
+export function slotsNamed(
+  path: string,
+  sounds: Iterable<{ slot: number; name: string }>
+) {
+  const want = tidyName(withoutExtension(baseName(path))).toLowerCase()
+  return [...sounds]
+    .filter((sound) => sound.name.toLowerCase() === want)
+    .map((sound) => sound.slot)
+}

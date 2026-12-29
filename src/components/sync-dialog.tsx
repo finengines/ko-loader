@@ -34,6 +34,10 @@ function Review() {
   const status = useStore((s) => s.status)
   const connecting = useStore((s) => s.connecting)
   const backup = useStore((s) => s.backup)
+  const loadName = useStore(
+    (s) =>
+      s.shelf.find((item) => item.id === s.activeLoadId)?.name ?? "this load"
+  )
   const { adding, replacing, removing, broken, usedByProjects } = totals
   const backupIsOld = !backup || backup.ageDays > MAX_BACKUP_DAYS
 
@@ -54,7 +58,7 @@ function Review() {
   return (
     <>
       <AlertDialogHeader>
-        <AlertDialogTitle>Send this load?</AlertDialogTitle>
+        <AlertDialogTitle>Send {loadName}?</AlertDialogTitle>
         <AlertDialogDescription>
           {summary.length > 0
             ? `It ${summary.join(", ")}, and takes ${formatWait(totals.seconds)}. Keep the KO II plugged in and switched on.`

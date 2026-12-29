@@ -4,6 +4,7 @@ import {
   CornerDownLeftIcon,
   FolderIcon,
   FolderPlusIcon,
+  PinIcon,
   RepeatIcon,
   SearchIcon,
   Volume2Icon,
@@ -38,7 +39,13 @@ import { SEARCH_ID } from "@/hooks/use-shortcuts"
 import type { Folder, Sample } from "@/lib/api"
 import { bankFor, KINDS, slotLabel } from "@/lib/banks"
 import { endDrag, startDrag } from "@/lib/drag"
-import { baseName, count, parentOf, withoutExtension } from "@/lib/format"
+import {
+  baseName,
+  count,
+  parentOf,
+  slotsNamed,
+  withoutExtension,
+} from "@/lib/format"
 import { freeIn } from "@/lib/load"
 import type { PickMode } from "@/lib/selection"
 import { cn } from "@/lib/utils"
@@ -47,8 +54,11 @@ import {
   addToBank,
   browse,
   goUp,
+  jumpPin,
   pickFile,
+  pinFolder,
   removeRoot,
+  unpinFolder,
   useStore,
 } from "@/store"
 
@@ -63,7 +73,7 @@ function Search() {
   const soundCount = useStore((s) => s.soundCount)
 
   return (
-    <InputGroup className="h-10 rounded-full bg-popover px-1">
+    <InputGroup className="h-10 bg-popover px-1">
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>
@@ -119,12 +129,54 @@ function KindFilter() {
         <ToggleGroupItem
           key={name}
           value={name}
-          className="rounded-full px-2.5 text-muted-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+          className="px-2.5 text-muted-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground"
         >
           {name}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
+  )
+}
+
+function Pins() {
+  const pins = useStore((s) => s.pins)
+  const folder = useStore((s) => s.folder)
+  const canPin = Boolean(folder) && !pins.includes(folder)
+
+  if (pins.length === 0 && !canPin) return null
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {pins.map((path) => {
+        const on = folder === path || folder.startsWith(`${path}/`)
+        return (
+          <span key={path} className="group/pin flex items-center">
+            <Button
+              size="xs"
+              variant={on ? "default" : "ghost"}
+              className="max-w-36"
+              onClick={() => jumpPin(path)}
+            >
+              <span className="truncate">{baseName(path)}</span>
+            </Button>
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              className="opacity-0 group-hover/pin:opacity-100"
+              aria-label={`Unpin ${baseName(path)}`}
+              onClick={() => unpinFolder(path)}
+            >
+              <XIcon />
+            </Button>
+          </span>
+        )
+      })}
+      {canPin && (
+        <Button size="xs" variant="ghost" onClick={() => pinFolder()}>
+          <PinIcon data-icon="inline-start" />
+          Pin this folder
+        </Button>
+      )}
+    </div>
   )
 }
 
@@ -221,7 +273,7 @@ type RowProps = { active: boolean; picked: boolean }
 
 const rowClass = ({ active, picked }: RowProps) =>
   cn(
-    "group/row flex h-full items-center gap-2.5 rounded-md px-3",
+    "group/row flex h-full items-center gap-2.5 px-3",
     picked ? "bg-accent" : "hover:bg-accent/50",
     active && "bg-primary text-primary-foreground hover:bg-primary"
   )
@@ -260,11 +312,13 @@ function FolderRow({ folder, ...row }: RowProps & { folder: Folder }) {
 function SampleRow({
   sample,
   stagedIn,
+  onDevice,
   showFolder,
   ...row
 }: RowProps & {
   sample: Sample
   stagedIn: number[] | undefined
+  onDevice: number[]
   showFolder: boolean
 }) {
   const bankNames = useStore((s) => s.bankNames)
@@ -312,12 +366,19 @@ function SampleRow({
             {stagedIn.map(slotLabel).join(", ")}
           </span>
         )}
+        {!stagedIn && onDevice.length > 0 && (
+          <span
+            className={cn("text-xs opacity-60", row.active && "opacity-100")}
+          >
+            on KO II {onDevice.map(slotLabel).join(", ")}
+          </span>
+        )}
         {bank !== null && !stagedIn && (
           <Button
             size="xs"
             variant="ghost"
             className={cn(
-              "rounded-full opacity-0 transition-none group-hover/row:opacity-100",
+              "opacity-0 transition-none group-hover/row:opacity-100",
               row.active &&
                 "bg-signal text-signal-foreground opacity-100 hover:bg-signal/85 hover:text-signal-foreground",
               isFull && "bg-transparent text-inherit opacity-60"
@@ -345,6 +406,7 @@ function Rows() {
   const focused = useStore((s) => s.pane === "library")
   const showFolder = useStore((s) => Boolean(s.query.trim() || s.kind))
   const staged = useStore((s) => s.load.staged)
+  const sounds = useStore((s) => s.sounds)
   const scroller = useRef<HTMLDivElement>(null)
 
   const stagedIn = useMemo(() => {
@@ -407,6 +469,7 @@ function Rows() {
                 <SampleRow
                   sample={files[row.index - folders.length]}
                   stagedIn={stagedIn.get(path)}
+                  onDevice={slotsNamed(path, sounds.values())}
                   showFolder={showFolder}
                   {...state}
                 />
@@ -415,9 +478,9 @@ function Rows() {
           )
         })}
       </div>
-      {total > 0 && files.length === 3000 && (
+      {total > 0 && files.length === 20_000 && (
         <p className="p-3 text-center text-muted-foreground">
-          Showing the first 3,000. Search to narrow it down.
+          Showing the first 20,000. Search to narrow it down.
         </p>
       )}
     </div>
@@ -434,10 +497,11 @@ export function Library() {
   return (
     <section
       aria-label="Library"
-      className="flex min-h-0 flex-1 flex-col gap-2 rounded-3xl bg-card pt-3"
+      className="flex min-h-0 flex-1 flex-col gap-2 bg-card pt-3"
     >
       <div className="flex flex-col gap-2 px-3">
         <Search />
+        <Pins />
         <KindFilter />
       </div>
       <Crumbs />

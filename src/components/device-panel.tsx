@@ -82,7 +82,7 @@ function Memory() {
             : `${formatBytes(-freeAfter + 262_144)} too much`}
         </span>
       </div>
-      <div className="flex h-1.5 gap-px overflow-hidden rounded-full bg-input/50">
+      <div className="flex h-1.5 gap-px overflow-hidden bg-input/50">
         <div className="bg-foreground" style={{ width: share(kept) }} />
         <div
           className={cn("bg-signal", !fits && "bg-destructive")}
@@ -137,7 +137,7 @@ function BankPad({ bank, isTarget }: { bank: number; isTarget: boolean }) {
       aria-label={`Bank ${bank}, ${name}, ${free} free`}
       aria-pressed={isOpen}
       className={cn(
-        "flex flex-col gap-1 rounded-2xl bg-background p-2.5 text-left ring-signal transition-colors outline-none ring-inset hover:bg-accent focus-visible:ring-2",
+        "flex flex-col gap-1 bg-background p-2.5 text-left ring-signal transition-colors outline-none ring-inset hover:bg-accent focus-visible:ring-2",
         isOpen && "bg-primary text-primary-foreground hover:bg-primary",
         isTarget && "ring-2",
         over && "bg-signal text-signal-foreground"
@@ -152,7 +152,7 @@ function BankPad({ bank, isTarget }: { bank: number; isTarget: boolean }) {
         </span>
       </span>
       <span className="truncate">{name}</span>
-      <span className="flex h-1 gap-px overflow-hidden rounded-full bg-current/15">
+      <span className="flex h-1 gap-px overflow-hidden bg-current/15">
         <span
           className="bg-current"
           style={{ width: share(size - free - adding) }}
@@ -227,7 +227,7 @@ function ViewBar() {
           <ToggleGroupItem
             key={value}
             value={value}
-            className="rounded-full px-3 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-foreground"
+            className="px-3 text-muted-foreground aria-pressed:bg-accent aria-pressed:text-foreground"
           >
             {label}
           </ToggleGroupItem>
@@ -238,7 +238,7 @@ function ViewBar() {
         {view === "load" && (
           <>
             <span className="px-1.5 text-muted-foreground">
-              Nothing changes on the KO II until you send
+              Saved on this Mac. Nothing changes on the KO II until you send
             </span>
             {changes > 0 && (
               <Button variant="ghost" size="sm" onClick={clearLoad}>
@@ -320,7 +320,7 @@ function SlotRow({ slot }: { slot: number }) {
       aria-selected={isPicked}
       draggable={Boolean(item)}
       className={cn(
-        "group/row flex h-7.5 shrink-0 items-center gap-2.5 rounded-md px-3",
+        "group/row flex h-7.5 shrink-0 items-center gap-2.5 px-3",
         isPicked ? "bg-accent" : "hover:bg-accent/50",
         active && "bg-primary text-primary-foreground hover:bg-primary",
         over && "bg-signal text-signal-foreground"
@@ -455,7 +455,7 @@ export function DevicePanel() {
   return (
     <section
       aria-label="KO II"
-      className="flex min-h-0 flex-col gap-3 rounded-3xl bg-card pt-4"
+      className="flex min-h-0 flex-col gap-3 bg-card pt-4"
     >
       <div className="flex flex-col gap-4 px-4">
         <Memory />

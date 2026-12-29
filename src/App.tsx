@@ -43,7 +43,7 @@ export function App() {
     <TooltipProvider delay={500}>
       <div className="flex h-full flex-col">
         <TopBar />
-        <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_30rem] gap-3 px-3 pb-3">
+        <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_30rem] gap-px bg-border px-px pb-px">
           <div className="flex min-h-0 flex-col gap-3">
             <Library />
             <SoundPanel />

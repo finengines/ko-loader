@@ -53,6 +53,17 @@ const stage = (load: Load, sounds: Sounds, slot: number, item: NewSample) => ({
   },
 })
 
+/** First bank from `from` that still has a free slot, wrapping around. */
+export function nextOpenBank(
+  load: Load,
+  sounds: Sounds,
+  from: number,
+  banks: number[]
+) {
+  const order = [...banks.slice(from), ...banks.slice(0, from)]
+  return order.find((bank) => freeIn(load, sounds, bank) > 0) ?? null
+}
+
 /** Adds to the next free slots. Never replaces a sound you're keeping. */
 export function addToBank(
   load: Load,
@@ -229,7 +240,10 @@ export function summarise(load: Load, sounds: Sounds) {
     adding,
     replacing,
     removing,
-    freedBytes: outgoing.reduce((sum, s) => sum + spaceFor(sounds.get(s)!.bytes), 0),
+    freedBytes: outgoing.reduce(
+      (sum, s) => sum + spaceFor(sounds.get(s)!.bytes),
+      0
+    ),
     usedByProjects: outgoing
       .map((slot) => sounds.get(slot)!)
       .filter((sound) => sound.projects.length > 0),

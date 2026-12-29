@@ -17,6 +17,7 @@ import {
   type SyncProgress,
 } from "@/lib/api"
 import {
+  BANKS,
   bankFor,
   bankOf,
   DEFAULT_BANK_NAMES,
@@ -25,6 +26,14 @@ import {
 } from "@/lib/banks"
 import { count, parentOf } from "@/lib/format"
 import * as loads from "@/lib/load"
+import {
+  defaultPins,
+  FIRST_LOAD,
+  newId,
+  nextLoadName,
+  stash,
+  type NamedLoad,
+} from "@/lib/shelf"
 import { FULL_RATE, infoOf, measure, type Measured } from "@/lib/measure"
 import * as player from "@/lib/player"
 import {
@@ -58,6 +67,10 @@ type Saved = {
   bankNames: string[]
   autoplay: boolean
   load: loads.Load
+  pins: string[]
+  pinsReady: boolean
+  shelf: NamedLoad[]
+  activeLoadId: string
   /** Learned from real sends, so time estimates get better. */
   bytesPerSecond: number
 }
@@ -102,6 +115,10 @@ export const useStore = create<State>()(
       bankNames: DEFAULT_BANK_NAMES,
       autoplay: true,
       load: loads.EMPTY_LOAD,
+      pins: [],
+      pinsReady: false,
+      shelf: [FIRST_LOAD],
+      activeLoadId: FIRST_LOAD.id,
       bytesPerSecond: 55_000,
 
       query: "",
@@ -134,7 +151,7 @@ export const useStore = create<State>()(
     }),
     {
       name: "ko-loader",
-      version: 1,
+      version: 2,
       partialize: (state): Saved => ({
         roots: state.roots,
         backupFolder: state.backupFolder,
@@ -142,8 +159,41 @@ export const useStore = create<State>()(
         bankNames: state.bankNames,
         autoplay: state.autoplay,
         load: state.load,
+        pins: state.pins,
+        pinsReady: state.pinsReady,
+        shelf: stash(state.shelf, state.activeLoadId, state.load),
+        activeLoadId: state.activeLoadId,
         bytesPerSecond: state.bytesPerSecond,
       }),
+      migrate: (persisted, version) => {
+        const state = persisted as Saved
+        if (version < 2) {
+          const load = state.load ?? loads.EMPTY_LOAD
+          return {
+            ...state,
+            pins: state.pins ?? [],
+            pinsReady: false,
+            shelf: [{ ...FIRST_LOAD, load }],
+            activeLoadId: FIRST_LOAD.id,
+          }
+        }
+        return state
+      },
+      onRehydrateStorage: () => (state) => {
+        if (!state) return
+        state.pins ??= []
+        state.pinsReady ??= false
+        state.shelf ??= []
+        if (state.shelf.length === 0) {
+          state.shelf = [{ ...FIRST_LOAD, load: state.load }]
+          state.activeLoadId = FIRST_LOAD.id
+        }
+        const active =
+          state.shelf.find((item) => item.id === state.activeLoadId) ??
+          state.shelf[0]
+        state.activeLoadId = active.id
+        state.load = active.load
+      },
     }
   )
 )
@@ -163,6 +213,13 @@ export async function start() {
       backupFolder: `${music}/EP 133 KO II`,
     })
   }
+  if (!get().pinsReady && get().roots[0])
+    set({ pins: defaultPins(get().roots[0]), pinsReady: true })
+  if (get().shelf.length === 0)
+    set({
+      shelf: [{ ...FIRST_LOAD, load: get().load }],
+      activeLoadId: FIRST_LOAD.id,
+    })
   await Promise.all([scan(), loadBackup(), pollStatus()])
   void measureLoad()
 }
@@ -197,8 +254,28 @@ export async function addRoot() {
 }
 
 export async function removeRoot(root: string) {
-  set({ roots: get().roots.filter((r) => r !== root) })
+  set({
+    roots: get().roots.filter((r) => r !== root),
+    pins: get().pins.filter(
+      (pin) => pin !== root && !pin.startsWith(`${root}/`)
+    ),
+  })
   await scan()
+}
+
+export function pinFolder(path = get().folder) {
+  if (!path) return
+  const { pins } = get()
+  if (pins.includes(path)) return
+  set({ pins: [...pins, path], pinsReady: true })
+}
+
+export function unpinFolder(path: string) {
+  set({ pins: get().pins.filter((pin) => pin !== path), pinsReady: true })
+}
+
+export function jumpPin(path: string) {
+  void browse({ folder: path, query: "", kind: null })
 }
 
 // ---- library
@@ -292,19 +369,104 @@ export function addToBank(bank: number, samples: Sample[] = pickedSamples()) {
 }
 
 export function addToSuggested() {
-  const bank = bankFor(
-    sampleAt(get().files.cursor)?.kind ?? null,
-    get().bankNames
-  )
-  if (bank === null) toast("Press 0–9 to pick a bank for this one")
-  else addToBank(bank)
+  const { load, sounds, bankNames } = get()
+  const bank = bankFor(sampleAt(get().files.cursor)?.kind ?? null, bankNames)
+  if (bank === null) {
+    toast("Press 0–9 to pick a bank for this one")
+    return
+  }
+  if (loads.freeIn(load, sounds, bank) > 0) {
+    addToBank(bank)
+    return
+  }
+  const next = loads.nextOpenBank(load, sounds, bank, BANKS)
+  if (next === null) {
+    toast.warning("Every bank is full", {
+      description: "Remove something, or mark sounds for removal",
+    })
+    return
+  }
+  toast(`${bankNames[bank]} is full, putting this in ${bankNames[next]}`)
+  addToBank(next)
 }
 
 // ---- the load
 
 function change(load: loads.Load) {
-  const { load: before, past } = get()
-  if (load !== before) set({ load, past: [...past, before].slice(-UNDO_STEPS) })
+  const { load: before, past, shelf, activeLoadId } = get()
+  if (load === before) return
+  set({
+    load,
+    past: [...past, before].slice(-UNDO_STEPS),
+    shelf: stash(shelf, activeLoadId, load),
+  })
+}
+
+function showLoad(id: string) {
+  const { shelf, activeLoadId, load, sounds } = get()
+  const saved = stash(shelf, activeLoadId, load)
+  const next = saved.find((item) => item.id === id)
+  if (!next) return
+  const { load: checked } = loads.reconcile(next.load, sounds)
+  set({
+    shelf: stash(saved, id, checked),
+    activeLoadId: id,
+    load: checked,
+    past: [],
+    view: "load",
+  })
+  void measureLoad()
+}
+
+export function switchLoad(id: string) {
+  if (id !== get().activeLoadId) showLoad(id)
+}
+
+export function createLoad() {
+  const { shelf, activeLoadId, load } = get()
+  const item = {
+    id: newId(),
+    name: nextLoadName(shelf),
+    load: loads.EMPTY_LOAD,
+  }
+  set({ shelf: [...stash(shelf, activeLoadId, load), item] })
+  showLoad(item.id)
+}
+
+export function renameLoad(name: string) {
+  const trimmed = name.trim()
+  if (!trimmed) return
+  const { shelf, activeLoadId } = get()
+  set({
+    shelf: shelf.map((item) =>
+      item.id === activeLoadId ? { ...item, name: trimmed.slice(0, 24) } : item
+    ),
+  })
+}
+
+export function duplicateLoad() {
+  const { shelf, activeLoadId, load } = get()
+  const current = shelf.find((item) => item.id === activeLoadId)
+  const item = {
+    id: newId(),
+    name: `${current?.name ?? "load"} copy`.slice(0, 24),
+    load,
+  }
+  set({ shelf: [...stash(shelf, activeLoadId, load), item] })
+  showLoad(item.id)
+}
+
+export function deleteLoad() {
+  const { shelf, activeLoadId, load } = get()
+  if (shelf.length < 2) {
+    change(loads.EMPTY_LOAD)
+    return
+  }
+  const saved = stash(shelf, activeLoadId, load).filter(
+    (item) => item.id !== activeLoadId
+  )
+  set({ shelf: saved })
+  showLoad(saved[0].id)
 }
 
 export function undo() {
@@ -312,7 +474,12 @@ export function undo() {
   const load = past.pop()
   if (!load) return
   // The device may have changed since, so check rather than trust old slots.
-  set({ load: loads.reconcile(load, get().sounds).load, past })
+  const checked = loads.reconcile(load, get().sounds).load
+  set({
+    load: checked,
+    past,
+    shelf: stash(get().shelf, get().activeLoadId, checked),
+  })
   void measureLoad()
 }
 
@@ -504,6 +671,7 @@ export function tune(change: Partial<Settings> | null) {
     set({
       load: next,
       past: [...state.past, state.load].slice(-UNDO_STEPS),
+      shelf: stash(state.shelf, state.activeLoadId, next),
     })
     void measureLoad()
   }
@@ -597,7 +765,12 @@ export async function chooseBackupFolder() {
 function applySnapshot(device: Snapshot) {
   const sounds = new Map(device.sounds.map((sound) => [sound.slot, sound]))
   const { load, moved, dropped } = loads.reconcile(get().load, sounds)
-  set({ device, sounds, load })
+  set({
+    device,
+    sounds,
+    load,
+    shelf: stash(get().shelf, get().activeLoadId, load),
+  })
   if (moved.length > 0)
     toast(`${count(moved.length, "sound")} moved to free slots`, {
       description: `Their old slots are in use now. See ${moved.slice(0, 5).map(slotLabel).join(", ")}`,
@@ -689,8 +862,10 @@ export async function send() {
         bytes / Math.max(1, seconds - add.length * SECONDS_PER_SOUND),
     })
   const live = get().device
+  const settled = loads.settle(get().load, report.added, report.removed)
   set({
-    load: loads.settle(get().load, report.added, report.removed),
+    load: settled,
+    shelf: stash(get().shelf, get().activeLoadId, settled),
     past: [],
     sync: { phase: "done", report },
     device: live && { ...live, live: false },

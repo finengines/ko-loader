@@ -56,13 +56,13 @@
   --muted-foreground: #696969;
   --accent: #dcdcdb;
   --accent-foreground: #0f0e12;
-  --destructive: #a3301c;
+  --destructive: #b81d13;
   --border: #d0d1d2;
   --input: #b2b2b2;
   --ring: #0071bb;
   --signal: #0071bb;
   --signal-foreground: #f6f8f7;
-  --radius: 0.75rem;
+  --radius: 0px;
 }
 
 /* The sound panel is the one dark surface, like TE's product pages. */

@@ -271,7 +271,7 @@ function Compare() {
       size="sm"
       spacing={0}
       aria-label="Listen to"
-      className="rounded-full bg-muted"
+      className="bg-muted"
       value={[heard]}
       onValueChange={(value) => value[0] && hear(value[0] as Heard)}
     >
@@ -285,7 +285,7 @@ function Compare() {
           key={value}
           value={value}
           className={cn(
-            "rounded-full! px-3! text-muted-foreground",
+            "px-3! text-muted-foreground",
             "aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           )}
         >
@@ -310,7 +310,7 @@ export function SoundPanel() {
   return (
     <section
       aria-label="Selected sound"
-      className="dark flex h-52 shrink-0 flex-col justify-between gap-3 rounded-3xl bg-background p-5 text-foreground"
+      className="dark flex h-52 shrink-0 flex-col justify-between gap-3 bg-background p-5 text-foreground"
     >
       {subject ? (
         <>
@@ -323,7 +323,6 @@ export function SoundPanel() {
           <div className="flex items-center gap-4">
             <Button
               size="icon-lg"
-              className="rounded-full"
               aria-label={playing ? "Stop" : "Play"}
               onClick={togglePlaying}
             >
