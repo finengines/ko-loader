@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  /* Light type throughout, so "medium" is only one step up. */
+  --font-weight-medium: 400;
+  --text-sm: 0.8125rem;
+  --text-xs: 0.6875rem;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #e5e5e5;
+  --foreground: #0f0e12;
+  --card: #f0f0ef;
+  --card-foreground: #0f0e12;
+  --popover: #f6f8f7;
+  --popover-foreground: #0f0e12;
+  --primary: #0f0e12;
+  --primary-foreground: #f6f8f7;
+  --secondary: #e5e5e5;
+  --secondary-foreground: #0f0e12;
+  --muted: #e5e5e5;
+  --muted-foreground: #696969;
+  --accent: #dcdcdb;
+  --accent-foreground: #0f0e12;
+  --destructive: #a3301c;
+  --border: #d0d1d2;
+  --input: #b2b2b2;
+  --ring: #0071bb;
+  --signal: #0071bb;
+  --signal-foreground: #f6f8f7;
+  --radius: 0.75rem;
+}
+
+/* The sound panel is the one dark surface, like TE's product pages. */
+.dark {
+  --background: #0f0e12;
+  --foreground: #f0f0ef;
+  --card: #0f0e12;
+  --card-foreground: #f0f0ef;
+  --primary: #f0f0ef;
+  --primary-foreground: #0f0e12;
+  --muted: #272727;
+  --muted-foreground: #9a9a9a;
+  --accent: #333333;
+  --accent-foreground: #f0f0ef;
+  --border: #333333;
+  --input: #4d4d4d;
+  --signal: #4aa8e6;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    @apply h-full overflow-hidden;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply cursor-default bg-background text-sm font-light text-foreground tabular-nums antialiased select-none;
+  }
+  button {
+    @apply font-light;
+  }
+}
