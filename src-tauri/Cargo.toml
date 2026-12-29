@@ -2,6 +2,8 @@
 name = "ko-loader"
 version = "0.1.0"
 description = "Fast, careful sample loading for the EP-133 K.O. II"
+license = "MIT"
+repository = "https://github.com/finengines/ko-loader"
 edition = "2021"
 rust-version = "1.92"
 

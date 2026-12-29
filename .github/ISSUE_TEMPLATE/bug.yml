@@ -1,0 +1,27 @@
+name: Bug
+description: Something went wrong in KO Loader or on the KO II
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, and what the app or device did.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+  - type: input
+    id: firmware
+    attributes:
+      label: KO II firmware, if known
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Device safety
+      options:
+        - label: PatchStudio was closed
+        - label: I had a recent PatchStudio backup
+        - label: The KO II needed a power cycle

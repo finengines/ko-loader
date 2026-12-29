@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KO Loader — Load samples onto the EP-133 K.O. II</title>
+    <meta
+      name="description"
+      content="KO Loader is a Mac app for loading and removing samples on the teenage engineering EP-133 K.O. II. Build the whole load first, then send it over USB."
+    />
+    <meta
+      name="keywords"
+      content="KO Loader,EP-133,K.O. II,teenage engineering,sampler,samples,USB"
+    />
+    <meta property="og:title" content="KO Loader — EP-133 K.O. II sample loader" />
+    <meta
+      property="og:description"
+      content="Build the whole load on your Mac, then send it to the KO II. Open source. Careful by design."
+    />
+    <meta property="og:site_name" content="KO Loader" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="KO Loader — EP-133 K.O. II sample loader" />
+    <meta
+      name="twitter:description"
+      content="Build the whole load on your Mac, then send it to the KO II."
+    />
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="container nav-inner">
+        <a href="./" class="nav-logo">
+          <img src="logo.png" alt="" width="26" height="26" />
+          KO Loader
+        </a>
+        <div class="nav-links" id="nav-links">
+          <a href="#features" class="nav-link">Features</a>
+          <a href="#how-it-works" class="nav-link">How it works</a>
+          <a href="#safety" class="nav-link">Safety</a>
+          <a href="#download" class="nav-cta">Download</a>
+        </div>
+        <button class="nav-hamburger" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <rect y="3" width="20" height="2"></rect>
+            <rect y="9" width="20" height="2"></rect>
+            <rect y="15" width="20" height="2"></rect>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-inner">
+          <p class="hero-eyebrow fade-up">
+            <span class="hero-eyebrow-dot"></span>
+            Open source · Free forever
+          </p>
+          <h1 class="hero-heading fade-up-d1">Build the load.<br />Then send it.</h1>
+          <p class="hero-sub fade-up-d2">
+            KO Loader is a Mac app for putting samples on the EP-133 K.O. II.
+            Browse a huge library, stage banks offline, then send over USB.
+          </p>
+          <div class="hero-actions fade-up-d3">
+            <a href="#download" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M19 12l-7 7-7-7"></path>
+              </svg>
+              Download
+            </a>
+            <a href="https://github.com/finengines/ko-loader" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
+              </svg>
+              View source
+            </a>
+          </div>
+
+          <div class="hero-mockup fade-up-d3">
+            <div class="mockup-window" aria-hidden="true">
+              <div class="mockup-bar">
+                <span class="mockup-dot" style="background:#ff5f57"></span>
+                <span class="mockup-dot" style="background:#febc2e"></span>
+                <span class="mockup-dot" style="background:#28c840"></span>
+                <span class="mockup-title">
+                  <img src="logo.png" alt="" width="14" height="14" />
+                  KO Loader
+                </span>
+              </div>
+              <div class="mockup-app">
+                <div class="mockup-top">
+                  <span>this load</span>
+                  <span class="mockup-live">KO II connected</span>
+                  <span class="mockup-send">Send</span>
+                </div>
+                <div class="mockup-body">
+                  <div class="mockup-lib">
+                    <div class="mockup-pins">
+                      <span>Drums</span><span>Breaks</span><span>Keys</span>
+                    </div>
+                    <div class="mockup-search">Search  ·  103,412 sounds</div>
+                    <div class="mockup-row mockup-row--on">kick tape 1</div>
+                    <div class="mockup-row">snare tape 1 <em>on KO II · 214</em></div>
+                    <div class="mockup-row">hat open 3</div>
+                    <div class="mockup-row">rimshot dry</div>
+                    <div class="mockup-row">clap room</div>
+                    <div class="mockup-wave">
+                      <span></span><span></span><span></span><span></span><span></span>
+                      <span></span><span></span><span></span><span></span><span></span>
+                      <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                  </div>
+                  <div class="mockup-device">
+                    <div class="mockup-banks">
+                      <span class="on">0 drums</span>
+                      <span>1 bass</span>
+                      <span>2 keys</span>
+                    </div>
+                    <div class="mockup-slot"><b>001</b><span>kick tape 1</span><i>new</i></div>
+                    <div class="mockup-slot"><b>002</b><span>snare tape 1</span></div>
+                    <div class="mockup-slot"><b>003</b><span>hat open 3</span><i>new</i></div>
+                    <div class="mockup-slot mockup-slot--empty"><b>004</b><span>empty</span></div>
+                    <div class="mockup-meter">18.4 MB free · 4 KB blocks</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section section--gray">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-heading">Built for a library that won’t fit on the device</h2>
+            <p class="section-sub">
+              Stage the load on the Mac. Hear how each sound will land. Send only when the banks look right.
+            </p>
+          </div>
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3-3"></path></svg>
+              </div>
+              <h3 class="feature-title">Fast library</h3>
+              <p class="feature-desc">Browse, pin, and search a large sample folder. Arrow keys play as you move.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16"></rect><path d="M3 10h18M9 4v16"></path></svg>
+              </div>
+              <h3 class="feature-title">Named loads</h3>
+              <p class="feature-desc">Keep several staged loads on this Mac. Switching never writes the KO II.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M8 8v8M16 6v12"></path></svg>
+              </div>
+              <h3 class="feature-title">Per-sound quality</h3>
+              <p class="feature-desc">Pick 21k, 25k, 30k or 46.875k. Mono or stereo, trim, and level, per sample.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+              </div>
+              <h3 class="feature-title">Banks 0–9</h3>
+              <p class="feature-desc">Slots 1–999, split by hundreds. Name a bank and suggestions follow it.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v18M5 8h14M7 16h10"></path></svg>
+              </div>
+              <h3 class="feature-title">Keyboard first</h3>
+              <p class="feature-desc">0–9 adds to a bank. Enter uses the suggested bank. Space plays. ⌘Z undoes.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16v12H4z"></path><path d="M8 7V5h8v2"></path></svg>
+              </div>
+              <h3 class="feature-title">Pinned folders</h3>
+              <p class="feature-desc">Keep the folders you load from often under search. Jump back in one click.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              </div>
+              <h3 class="feature-title">Checked USB send</h3>
+              <p class="feature-desc">One message at a time. Every upload is checked against the device checksum.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19V5h16v14H4z"></path><path d="M8 9h8M8 13h5"></path></svg>
+              </div>
+              <h3 class="feature-title">Backups stay in PatchStudio</h3>
+              <p class="feature-desc">KO Loader reads a recent backup. It does not replace PatchStudio for projects.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-heading">From folder to KO II in four steps</h2>
+            <p class="section-sub">Nothing is written until you send. You can rebuild the load as many times as you like.</p>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-left"><span class="step-num">01</span><div class="step-line"></div></div>
+              <div class="step-right">
+                <h3 class="step-title">Point it at your samples</h3>
+                <p class="step-desc">Add one or more folders. Pin the ones you use most. Search, or walk the tree with the arrow keys.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-left"><span class="step-num">02</span><div class="step-line"></div></div>
+              <div class="step-right">
+                <h3 class="step-title">Stage banks on the Mac</h3>
+                <p class="step-desc">Drop sounds into banks 0–9. Keep several named loads. The device stays untouched while you work.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-left"><span class="step-num">03</span><div class="step-line"></div></div>
+              <div class="step-right">
+                <h3 class="step-title">Hear the KO II version</h3>
+                <p class="step-desc">Press X to switch between the original and how it will sound after rate, mono, trim, and level.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-left"><span class="step-num">04</span></div>
+              <div class="step-right">
+                <h3 class="step-title">Send over USB</h3>
+                <p class="step-desc">Quit PatchStudio, plug in the KO II, and send. Each sound is verified. Then play it on the pads.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="safety" class="section section--gray">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-heading">The device comes first</h2>
+            <p class="section-sub">KO Loader can only touch sample slots. Firmware, formatting, and projects are out of reach.</p>
+          </div>
+          <div class="models-table-wrap">
+            <table class="models-table">
+              <thead>
+                <tr>
+                  <th>Rule</th>
+                  <th>What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="models-model">Slots only</td>
+                  <td>Lists, reads, adds, and deletes sounds in slots 1–999. No firmware, format, or project writes.</td>
+                </tr>
+                <tr>
+                  <td class="models-model">One message at a time</td>
+                  <td>Waits for each reply. Every upload is checked against the device’s own checksum.</td>
+                </tr>
+                <tr>
+                  <td class="models-model">No shared USB</td>
+                  <td>Won’t connect while PatchStudio or EP Toolkit is open.</td>
+                </tr>
+                <tr>
+                  <td class="models-model">Recent backup</td>
+                  <td>Needs a PatchStudio backup from the last 7 days before sending.</td>
+                </tr>
+                <tr>
+                  <td class="models-model">Keep what you remove</td>
+                  <td>Anything removed or replaced is in that backup, or copied to the Mac first.</td>
+                </tr>
+                <tr>
+                  <td class="models-model">Stop on the first fault</td>
+                  <td>Sends nothing more after a device error until you restart the KO II.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="download" class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-heading">Get KO Loader</h2>
+            <p class="section-sub">Free and open source. Mac only, for now. No account needed.</p>
+          </div>
+          <div class="download-grid">
+            <div class="download-card">
+              <div class="download-card-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 21.99 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 21.99C7.79 22.03 6.8 20.68 5.96 19.47C4.25 16.97 2.97 12.45 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.09 16.67C20.06 16.74 19.67 18.11 18.71 19.5ZM13 3.5C13.73 2.67 14.94 2.04 15.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z"></path>
+                </svg>
+              </div>
+              <h3 class="download-card-title">macOS</h3>
+              <p class="download-card-sub">Intel &amp; Apple Silicon</p>
+              <a id="mac-download" class="download-btn download-btn--soon" href="https://github.com/finengines/ko-loader/releases">Download</a>
+              <p class="download-card-file" id="mac-file">Signed and notarized .dmg from GitHub Releases.</p>
+            </div>
+            <div class="download-card">
+              <div class="download-card-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
+                </svg>
+              </div>
+              <h3 class="download-card-title">Source</h3>
+              <p class="download-card-sub">MIT license</p>
+              <a class="download-btn download-btn--outline" href="https://github.com/finengines/ko-loader" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+              <p class="download-card-file">Clone, install, and run with Tauri.</p>
+            </div>
+          </div>
+          <div class="download-alt">
+            <p>
+              Browse all releases on
+              <a href="https://github.com/finengines/ko-loader/releases" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </p>
+          </div>
+          <div class="download-prereq">
+            <strong>Before you send:</strong> make a PatchStudio backup, quit PatchStudio, and connect the KO II over USB.
+            Not affiliated with teenage engineering.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a href="./" class="nav-logo">
+            <img src="logo.png" alt="" width="22" height="22" />
+            KO Loader
+          </a>
+          <p class="footer-tagline">Build a load of samples on the Mac, then send it to the EP-133 K.O. II.</p>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4 class="footer-col-title">Product</h4>
+            <a href="#features" class="footer-link">Features</a>
+            <a href="#how-it-works" class="footer-link">How it works</a>
+            <a href="#safety" class="footer-link">Safety</a>
+            <a href="#download" class="footer-link">Download</a>
+          </div>
+          <div class="footer-col">
+            <h4 class="footer-col-title">Resources</h4>
+            <a href="https://github.com/finengines/ko-loader" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
+            <a href="https://github.com/finengines/ko-loader/releases" target="_blank" rel="noopener noreferrer" class="footer-link">Releases</a>
+            <a href="https://github.com/finengines/ko-loader/issues" target="_blank" rel="noopener noreferrer" class="footer-link">Issues</a>
+          </div>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <p class="footer-copy">© 2026 KO Loader Contributors. MIT License. Not affiliated with teenage engineering.</p>
+        <a href="https://github.com/finengines/ko-loader" target="_blank" rel="noopener noreferrer" class="footer-github" aria-label="GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
+          </svg>
+        </a>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>

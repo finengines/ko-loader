@@ -1,0 +1,15 @@
+name: Feature
+description: Suggest a change to KO Loader
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should it do
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Does this write to the KO II?
+      description: If yes, say how it stays inside slots 1–999 and what happens on a failed transfer.

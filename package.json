@@ -1,7 +1,13 @@
 {
   "name": "ko-loader",
-  "private": true,
-  "version": "0.0.1",
+  "private": false,
+  "version": "0.1.0",
+  "description": "Mac app for loading samples onto the EP-133 K.O. II",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/finengines/ko-loader.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +17,8 @@
     "typecheck": "tsc -b",
     "preview": "vite preview",
     "tauri": "tauri",
-    "test": "vitest run"
+    "test": "vitest run",
+    "site": "python3 -m http.server 4173 --directory site"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

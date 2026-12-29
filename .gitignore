@@ -11,6 +11,13 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+
+# Device backups and local sample dumps
+*.pak
+*.pak.bak
 
 # Editor directories and files
 .vscode/*
